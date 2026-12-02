@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Model results{% endblock %}
+{% block content %}
+{% set H = m.results["StudyHive hybrid (gradient boosting)"] if m.results else None %}
+<h1>How well does duplicate detection work?</h1>
+<p class="lede">Measured on {{ "{:,}".format(m.test_pairs or 0) }} question pairs from the official GLUE QQP validation split,
+  which the model never saw during training. {{ (m.duplicate_rate_test * 100)|round(1) if m.duplicate_rate_test else '' }}% of these pairs are real duplicates.
+  Semantic encoder: <b>{{ m.semantic }}</b>. Trained {{ m.trained_at }}.</p>
+
+{% if H %}
+<div class="kpis">
+  <div class="sheet kpi"><div class="v">{{ H.accuracy|pct }}</div><div class="k">Accuracy</div><div class="d">pairs classified correctly</div></div>
+  <div class="sheet kpi"><div class="v">{{ "%.3f"|format(H.f1) }}</div><div class="k">F1 score</div><div class="d">balance of precision and recall</div></div>
+  <div class="sheet kpi"><div class="v">{{ H.recall|pct }}</div><div class="k">Recall</div><div class="d">real duplicates caught</div></div>
+  <div class="sheet kpi"><div class="v">{{ "%.3f"|format(H.roc_auc) }}</div><div class="k">ROC-AUC</div><div class="d">ranking quality, 1.0 is perfect</div></div>
+</div>
+
+<section class="sheet pad" style="margin-bottom:18px">
+  <h2>Hybrid model vs single signals</h2>
+  <table class="t">
+    <thead><tr><th>Method</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">ROC-AUC</th></tr></thead>
+    <tbody>
+    {% for name, r in m.results.items() %}
+      <tr class="{% if name.startswith('StudyHive') %}best{% endif %}">
+        <td>{{ name }}</td><td class="num">{{ "%.3f"|format(r.accuracy) }}</td><td class="num">{{ "%.3f"|format(r.precision) }}</td>
+        <td class="num">{{ "%.3f"|format(r.recall) }}</td><td class="num">{{ "%.3f"|format(r.f1) }}</td><td class="num">{{ "%.3f"|format(r.roc_auc) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted" style="margin:10px 0 0">Each single-signal baseline uses its own best threshold, tuned on the same dev split as the hybrid model.</p>
+  {% if m.alert %}
+  <p style="margin:14px 0 0">In the forum, the red <span class="lvl duplicate">Likely duplicate</span> alert uses a stricter threshold of
+    <b>{{ "%.2f"|format(m.alert.threshold) }}</b>, where precision rises to <b>{{ m.alert.precision|pct }}</b> (recall {{ m.alert.recall|pct }}).
+    Matches between {{ "%.2f"|format(m.threshold) }} and {{ "%.2f"|format(m.alert.threshold) }} are shown as <span class="lvl similar">Similar</span>,
+    so students see them without being told to stop.</p>
+  {% endif %}
+</section>
+
+<div class="grid2">
+  <figure class="sheet pad chart"><img src="{{ url_for('static', filename='charts/model_comparison.png') }}" alt="F1 score by method">
+    <figcaption>Combining signals beats every single similarity measure.</figcaption></figure>
+  <figure class="sheet pad chart"><img src="{{ url_for('static', filename='charts/roc_curves.png') }}" alt="ROC curves">
+    <figcaption>The hybrid model ranks duplicates above non-duplicates more reliably at every operating point.</figcaption></figure>
+</div>
+<div class="grid2">
+  <figure class="sheet pad chart"><img src="{{ url_for('static', filename='charts/feature_importance.png') }}" alt="Feature importance">
+    <figcaption>Shuffling a signal and measuring the F1 drop shows what the model relies on.</figcaption></figure>
+  <figure class="sheet pad chart"><img src="{{ url_for('static', filename='charts/threshold_tuning.png') }}" alt="Threshold tuning">
+    <figcaption>The alert threshold ({{ "%.2f"|format(m.threshold) }}) maximises F1 on held-out dev pairs. A lower threshold catches more duplicates but raises more false alarms.</figcaption></figure>
+</div>
+<div class="grid2">
+  <figure class="sheet pad chart"><img src="{{ url_for('static', filename='charts/confusion_matrix.png') }}" alt="Confusion matrix">
+    <figcaption>Most errors are false alarms: questions on the same topic that ask something slightly different.</figcaption></figure>
+  <figure class="sheet pad chart"><img src="{{ url_for('static', filename='charts/question_templates.png') }}" alt="Question templates">
+    <figcaption>Templates learned from the data. They are removed before comparing topics, building on the A1 question-pattern model.</figcaption></figure>
+</div>
+
+<section class="grid2">
+  <div class="sheet pad">
+    <h2>False alarms</h2>
+    <p class="small muted">Predicted duplicate, labelled different.</p>
+    {% for e in m.errors.false_positives %}
+      <div class="errpair">{{ e.q1 }}<br><span class="muted">{{ e.q2 }}</span> <span class="lvl similar">{{ e.probability|pct }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="sheet pad">
+    <h2>Missed duplicates</h2>
+    <p class="small muted">Labelled duplicate, predicted different.</p>
+    {% for e in m.errors.false_negatives %}
+      <div class="errpair">{{ e.q1 }}<br><span class="muted">{{ e.q2 }}</span> <span class="lvl related">{{ e.probability|pct }}</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="sheet pad">No results yet. Run <code>python train.py</code> to train and evaluate the model.</p>
+{% endif %}
+
+<section class="sheet pad" style="margin-top:18px">
+  <h2>Live forum impact</h2>
+  <div class="statline"><span>Duplicates caught before posting</span><b>{{ stats.prevented }}</b></div>
+  <div class="statline"><span>New questions posted</span><b>{{ stats.posted }}</b></div>
+  {% if events %}
+    <h3 style="margin-top:14px">Recent decisions</h3>
+    {% for e in events %}
+      <div class="errpair">
+        {% if e.kind == 'duplicate_prevented' %}<span class="lvl duplicate">Redirected</span>
+        {% elif e.kind == 'posted_anyway' %}<span class="lvl similar">Posted anyway</span>
+        {% else %}<span class="lvl related">Posted</span>{% endif %}
+        {% if e.matched_title %} to "{{ e.matched_title }}"{% endif %}
+        {% if e.probability %}<span class="muted"> ({{ e.probability|pct }})</span>{% endif %}
+        <span class="muted small"> {{ e.created|ago }}</span>
+      </div>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

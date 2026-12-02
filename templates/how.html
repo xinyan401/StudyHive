@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<div class="sheet pad">
+  <h1>How StudyHive spots a duplicate</h1>
+  <p class="lede">Two questions can mean the same thing while sharing almost no words.
+    StudyHive looks at each question from several angles and lets a trained model decide.</p>
+
+  <div class="pipeline" aria-label="Processing pipeline">
+    <div class="stage"><h3>1. Read</h3><p>Clean the text, split it into words, find the question type (what, how, why) and any names or numbers.</p></div>
+    <div class="stage"><h3>2. Strip the pattern</h3><p>Remove learned openings like <span class="mk">what is the best way to</span> so only the topic is left.</p></div>
+    <div class="stage"><h3>3. Find candidates</h3><p>Compare against every forum question using meaning ({{ semantic }}), wording and spelling. Keep the top 30.</p></div>
+    <div class="stage"><h3>4. Score pairs</h3><p>Build {{ (m.features|length) if m.features else '' }} signals per pair. A gradient-boosted model turns them into a probability.</p></div>
+    <div class="stage"><h3>5. Explain</h3><p>Show the match, highlight shared and differing words, and let the student decide.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:26px">
+    <div class="prose">
+      <h2>The signals</h2>
+      <ul>
+        <li><b>Meaning:</b> {% if semantic == 'Sentence-BERT' %}Sentence-BERT embeddings (all-MiniLM-L6-v2), a transformer trained to place paraphrases close together{% else %}LSA vectors (SVD of TF-IDF), which group words that appear in similar contexts{% endif %}, plus element-wise interaction features between the two meaning vectors.</li>
+        <li><b>Wording:</b> word and two-word TF-IDF cosine similarity, content-word overlap and rare-word overlap weighted by IDF.</li>
+        <li><b>Spelling:</b> character 3–5-gram TF-IDF, which survives typos and word forms such as "prepare" and "preparation".</li>
+        <li><b>Topic:</b> similarity after removing the question template.</li>
+        <li><b>Structure:</b> same question type, same template, and mismatched numbers, names or negations, which often signal a different question.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h2>Template stripping in action</h2>
+      {% for ex in m.template_examples or [] %}
+        <p style="margin-bottom:4px">{{ ex.question }}</p>
+        <p class="small" style="margin-top:0">Pattern <span class="mk">{{ ex.template or 'none' }}</span>, topic <b>{{ ex.core }}</b></p>
+      {% endfor %}
+      <h2 style="margin-top:20px">Typing suggestions</h2>
+      <p>The next-word chips come from a trigram language model trained on QQP questions. It builds on the
+        A1 question-pattern model, but ranks words with Stupid Backoff instead of Laplace smoothing,
+        because A1 showed that add-one smoothing over-smooths sparse trigram counts.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

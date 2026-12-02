@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StudyHive{% endblock %} – student Q&amp;A</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="{{ url_for('home') }}">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.5 28 9.25v13.5L16 29.5 4 22.75V9.25z" fill="#ffe45c"/>
+        <path d="M16 9.5 22 13v6.5L16 23l-6-3.5V13z" fill="#1b2a4a"/>
+        <path d="M16 13.2 18.9 14.9v3.3L16 19.9l-2.9-1.7v-3.3z" fill="#ffe45c"/>
+      </svg>
+      StudyHive
+    </a>
+    <nav class="nav">
+      <a class="keep {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Questions</a>
+      <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Model results</a>
+      <a class="{% if request.endpoint == 'how' %}active{% endif %}" href="{{ url_for('how') }}">How it works</a>
+    </nav>
+    <form class="topsearch" action="{{ url_for('search') }}" role="search">
+      <input type="text" name="q" placeholder="Search by meaning, not just keywords" aria-label="Search questions"
+             value="{{ request.args.get('q', '') if request.endpoint == 'search' else '' }}">
+    </form>
+    <a class="btn-ask" href="{{ url_for('ask') }}">Ask a question</a>
+  </div>
+</header>
+
+<main class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">StudyHive, a BIA3243 Natural Language Processing group project. Duplicate detection trained on GLUE Quora Question Pairs.</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

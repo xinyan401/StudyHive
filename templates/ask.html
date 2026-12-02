@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Ask a question{% endblock %}
+{% block content %}
+<div class="cols ask-cols">
+  <div class="sheet pad">
+    <h1>Ask a question</h1>
+    <p class="lede">Write it the way you would ask a classmate. StudyHive checks the forum as you type,
+      so you can see straight away whether it has already been answered.</p>
+
+    <form method="post" id="askform" autocomplete="off">
+      <div class="field titlebox">
+        <label for="title">Your question</label>
+        <input type="text" id="title" name="title" maxlength="200" required
+               placeholder="e.g. How can I prepare for the GRE in two months?"
+               value="{{ form.get('title', '') }}">
+        <div class="ghost-text" id="ghost" aria-live="polite"></div>
+        <div class="suggest" id="suggest" aria-label="Next-word suggestions"></div>
+        <div class="template-note" id="tplnote"></div>
+      </div>
+
+      <div class="field">
+        <label for="body">Details <span class="hint">(optional)</span></label>
+        <textarea id="body" name="body" placeholder="Add context: your course, what you have tried, deadlines...">{{ form.get('body', '') }}</textarea>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="category">Category <span class="hint" id="catHint"></span></label>
+          <select id="category" name="category">
+            {% for c in categories %}<option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="author">Your name</label>
+          <input type="text" id="author" name="author" maxlength="40" value="{{ form.get('author') or user }}" placeholder="e.g. aisyah">
+        </div>
+      </div>
+
+      <input type="hidden" name="anyway" id="anyway" value="0">
+      <input type="hidden" name="top_match" id="top_match" value="">
+      <input type="hidden" name="top_prob" id="top_prob" value="">
+      <div id="postwarn"></div>
+      <button class="btn" type="submit" id="postbtn">Post question</button>
+    </form>
+
+    {% if demos %}
+    <div class="demos">
+      <p>Try it with real paraphrases from the QQP test set. The original wording is already somewhere in the forum.</p>
+      {% for d in demos %}<button type="button" class="demo">{{ d }}</button>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="radar sheet pad" aria-live="polite">
+    <div class="radar-head">
+      <h2 style="margin:0">Already asked?</h2>
+      <span class="radar-state" id="radarState"></span>
+    </div>
+    <div id="radar">
+      <div class="radar-empty">
+        <svg width="72" height="40" viewBox="0 0 72 40" aria-hidden="true">
+          <rect x="1" y="8" width="30" height="10" rx="3" fill="#ffe45c"/>
+          <rect x="36" y="8" width="35" height="10" rx="3" fill="#e4eaf3"/>
+          <rect x="1" y="24" width="44" height="10" rx="3" fill="#e4eaf3"/>
+          <rect x="49" y="24" width="22" height="10" rx="3" fill="#ffb3d1"/>
+        </svg>
+        Start typing your question. Matches from the forum appear here, with the words you share
+        <span class="mk">highlighted in yellow</span> and the words that differ <span class="mk mk-pink">in pink</span>.
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.STUDYHIVE = { question: "{{ url_for('question', qid=0) }}".replace(/0$/, "") };
+</script>
+<script src="{{ url_for('static', filename='ask.js') }}"></script>
+{% endblock %}

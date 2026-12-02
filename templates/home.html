@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div>
+    <h1>Ask once. Find the answer that already exists.</h1>
+    <p class="lede">StudyHive is a Q&amp;A forum for students. While you type, it reads your question
+      and checks whether a classmate has already asked the same thing in different words,
+      so answers stay in one thread instead of ten.</p>
+    <div class="counter-strip">
+      <span><b>{{ "{:,}".format(stats.questions) }}</b>questions</span>
+      <span><b>{{ "{:,}".format(stats.answers) }}</b>answers</span>
+      <span><b>{{ stats.prevented }}</b>duplicates caught</span>
+      {% if m.results %}<span><b>{{ (m.results["StudyHive hybrid (gradient boosting)"].accuracy * 100)|round(1) }}%</b>detection accuracy</span>{% endif %}
+    </div>
+  </div>
+
+  {% if hero %}
+  <div class="sheet hero-demo" aria-label="Example of a caught duplicate">
+    <div class="label">Someone typed</div>
+    <p class="q">{{ marks(hero.new, hero.match.explain.shared, hero.match.explain.only_new) }}</p>
+    <div class="label">Already on StudyHive</div>
+    <p class="q"><a href="{{ url_for('question', qid=hero.match.id) }}">{{ marks(hero.match.title, hero.match.explain.shared, hero.match.explain.only_existing) }}</a></p>
+    <div class="verdict">
+      <span class="lvl duplicate">Likely duplicate</span>
+      <span>{{ hero.match.probability|pct }} match, despite different wording</span>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<div class="cols">
+  <div>
+    <div class="filters">
+      <a class="chip {% if not category %}on{% endif %}" href="{{ url_for('home', sort=sort) }}">All</a>
+      {% for c in categories %}{% if cat_counts.get(c) %}
+        <a class="chip {% if category == c %}on{% endif %}" href="{{ url_for('home', category=c, sort=sort) }}">{{ c }}<span class="n">{{ cat_counts.get(c) }}</span></a>
+      {% endif %}{% endfor %}
+    </div>
+
+    <div class="sheet">
+      <div class="filters pad" style="margin:0;padding-bottom:6px">
+        <h2 style="margin:0">{{ category or "All questions" }}</h2>
+        <div class="sort">
+          <a class="{% if sort=='new' %}on{% endif %}" href="{{ url_for('home', category=category, sort='new') }}">Newest</a>
+          <a class="{% if sort=='votes' %}on{% endif %}" href="{{ url_for('home', category=category, sort='votes') }}">Top voted</a>
+          <a class="{% if sort=='unanswered' %}on{% endif %}" href="{{ url_for('home', category=category, sort='unanswered') }}">Unanswered</a>
+        </div>
+      </div>
+      <ul class="qlist">
+        {% for q in questions %}
+        <li class="qitem">
+          <div class="qstats">
+            <div><b>{{ q.votes }}</b>votes</div>
+            <div class="{% if q.answers %}answered{% endif %}" style="margin-top:6px"><b>{{ q.answers }}</b>answers</div>
+          </div>
+          <div class="qbody">
+            <a class="qtitle" href="{{ url_for('question', qid=q.id) }}">{{ q.title }}</a>
+            <div class="qmeta">
+              <span class="tag">{{ q.category }}</span>
+              <span>asked by {{ q.author }}</span>
+              <span>{{ q.created|ago }}</span>
+              {% if q.views %}<span>{{ q.views }} views</span>{% endif %}
+            </div>
+          </div>
+        </li>
+        {% else %}
+        <li class="pad muted">No questions here yet. <a href="{{ url_for('ask') }}">Ask the first one.</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if page > 1 %}<a href="{{ url_for('home', category=category, sort=sort, page=page-1) }}">Previous</a>{% endif %}
+      <span class="on">Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a href="{{ url_for('home', category=category, sort=sort, page=page+1) }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+
+  <aside class="rail">
+    <div class="sheet pad">
+      <h3>Before you post</h3>
+      <ol>
+        <li>Type your question in full sentences.</li>
+        <li>Check the matches StudyHive finds as you type.</li>
+        <li>If one already answers it, follow that thread instead.</li>
+      </ol>
+      <p style="margin:14px 0 0"><a class="btn" href="{{ url_for('ask') }}">Ask a question</a></p>
+    </div>
+    <div class="sheet pad">
+      <h3>Forum activity</h3>
+      <div class="statline"><span>Questions</span><b>{{ "{:,}".format(stats.questions) }}</b></div>
+      <div class="statline"><span>Answers</span><b>{{ stats.answers }}</b></div>
+      <div class="statline"><span>Duplicates caught before posting</span><b>{{ stats.prevented }}</b></div>
+      <div class="statline"><span>New questions posted</span><b>{{ stats.posted }}</b></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

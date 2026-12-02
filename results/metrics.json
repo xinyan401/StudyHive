@@ -1,0 +1,374 @@
+{
+  "trained_at": "2026-12-02 11:39",
+  "semantic": "LSA",
+  "train_pairs": 150000,
+  "dev_pairs": 10000,
+  "test_pairs": 10000,
+  "duplicate_rate_test": 0.3656,
+  "features": [
+    "word_tfidf_cos",
+    "char_tfidf_cos",
+    "lsa_cos",
+    "core_tfidf_cos",
+    "content_jaccard",
+    "core_jaccard",
+    "idf_weighted_overlap",
+    "unshared_content_words",
+    "length_ratio",
+    "length_diff",
+    "same_intent",
+    "same_first_word",
+    "same_template",
+    "number_mismatch",
+    "proper_noun_jaccard",
+    "proper_noun_mismatch",
+    "negation_mismatch",
+    "fuzzy_ratio",
+    "lsa_prod_0",
+    "lsa_prod_1",
+    "lsa_prod_2",
+    "lsa_prod_3",
+    "lsa_prod_4",
+    "lsa_prod_5",
+    "lsa_prod_6",
+    "lsa_prod_7",
+    "lsa_prod_8",
+    "lsa_prod_9",
+    "lsa_prod_10",
+    "lsa_prod_11",
+    "lsa_prod_12",
+    "lsa_prod_13",
+    "lsa_prod_14",
+    "lsa_prod_15",
+    "lsa_prod_16",
+    "lsa_prod_17",
+    "lsa_prod_18",
+    "lsa_prod_19",
+    "lsa_prod_20",
+    "lsa_prod_21",
+    "lsa_prod_22",
+    "lsa_prod_23",
+    "lsa_prod_24",
+    "lsa_prod_25",
+    "lsa_prod_26",
+    "lsa_prod_27",
+    "lsa_prod_28",
+    "lsa_prod_29",
+    "lsa_prod_30",
+    "lsa_prod_31",
+    "lsa_prod_32",
+    "lsa_prod_33",
+    "lsa_prod_34",
+    "lsa_prod_35",
+    "lsa_prod_36",
+    "lsa_prod_37",
+    "lsa_prod_38",
+    "lsa_prod_39",
+    "lsa_prod_40",
+    "lsa_prod_41",
+    "lsa_prod_42",
+    "lsa_prod_43",
+    "lsa_prod_44",
+    "lsa_prod_45",
+    "lsa_prod_46",
+    "lsa_prod_47",
+    "lsa_prod_48",
+    "lsa_prod_49",
+    "lsa_prod_50",
+    "lsa_prod_51",
+    "lsa_prod_52",
+    "lsa_prod_53",
+    "lsa_prod_54",
+    "lsa_prod_55",
+    "lsa_prod_56",
+    "lsa_prod_57",
+    "lsa_prod_58",
+    "lsa_prod_59",
+    "lsa_prod_60",
+    "lsa_prod_61",
+    "lsa_prod_62",
+    "lsa_prod_63",
+    "lsa_absdiff_0",
+    "lsa_absdiff_1",
+    "lsa_absdiff_2",
+    "lsa_absdiff_3",
+    "lsa_absdiff_4",
+    "lsa_absdiff_5",
+    "lsa_absdiff_6",
+    "lsa_absdiff_7",
+    "lsa_absdiff_8",
+    "lsa_absdiff_9",
+    "lsa_absdiff_10",
+    "lsa_absdiff_11",
+    "lsa_absdiff_12",
+    "lsa_absdiff_13",
+    "lsa_absdiff_14",
+    "lsa_absdiff_15",
+    "lsa_absdiff_16",
+    "lsa_absdiff_17",
+    "lsa_absdiff_18",
+    "lsa_absdiff_19",
+    "lsa_absdiff_20",
+    "lsa_absdiff_21",
+    "lsa_absdiff_22",
+    "lsa_absdiff_23",
+    "lsa_absdiff_24",
+    "lsa_absdiff_25",
+    "lsa_absdiff_26",
+    "lsa_absdiff_27",
+    "lsa_absdiff_28",
+    "lsa_absdiff_29",
+    "lsa_absdiff_30",
+    "lsa_absdiff_31",
+    "lsa_absdiff_32",
+    "lsa_absdiff_33",
+    "lsa_absdiff_34",
+    "lsa_absdiff_35",
+    "lsa_absdiff_36",
+    "lsa_absdiff_37",
+    "lsa_absdiff_38",
+    "lsa_absdiff_39",
+    "lsa_absdiff_40",
+    "lsa_absdiff_41",
+    "lsa_absdiff_42",
+    "lsa_absdiff_43",
+    "lsa_absdiff_44",
+    "lsa_absdiff_45",
+    "lsa_absdiff_46",
+    "lsa_absdiff_47",
+    "lsa_absdiff_48",
+    "lsa_absdiff_49",
+    "lsa_absdiff_50",
+    "lsa_absdiff_51",
+    "lsa_absdiff_52",
+    "lsa_absdiff_53",
+    "lsa_absdiff_54",
+    "lsa_absdiff_55",
+    "lsa_absdiff_56",
+    "lsa_absdiff_57",
+    "lsa_absdiff_58",
+    "lsa_absdiff_59",
+    "lsa_absdiff_60",
+    "lsa_absdiff_61",
+    "lsa_absdiff_62",
+    "lsa_absdiff_63"
+  ],
+  "threshold": 0.4042681943899965,
+  "alert": {
+    "accuracy": 0.7939,
+    "precision": 0.782701169797944,
+    "recall": 0.6039387308533917,
+    "f1": 0.6817971283001389,
+    "roc_auc": 0.8879445912469888,
+    "threshold": 0.6
+  },
+  "results": {
+    "Word TF-IDF cosine": {
+      "accuracy": 0.5884,
+      "precision": 0.46774193548387094,
+      "recall": 0.912199124726477,
+      "f1": 0.6183942147227888,
+      "roc_auc": 0.6893115292176346,
+      "threshold": 0.18945133686065674
+    },
+    "Character TF-IDF cosine": {
+      "accuracy": 0.6463,
+      "precision": 0.5094190280196296,
+      "recall": 0.8801969365426696,
+      "f1": 0.645342424546275,
+      "roc_auc": 0.7587588144762294,
+      "threshold": 0.4356365203857422
+    },
+    "LSA semantic cosine": {
+      "accuracy": 0.6021,
+      "precision": 0.4756520428162219,
+      "recall": 0.8629649890590809,
+      "f1": 0.6132763145106425,
+      "roc_auc": 0.6882066153928934,
+      "threshold": 0.3669092059135437
+    },
+    "Logistic regression (all features)": {
+      "accuracy": 0.7066,
+      "precision": 0.5652566883586406,
+      "recall": 0.8553063457330415,
+      "f1": 0.6806704397039617,
+      "roc_auc": 0.8138358389601574,
+      "threshold": 0.29089072346687317
+    },
+    "StudyHive hybrid (gradient boosting)": {
+      "accuracy": 0.793,
+      "precision": 0.6759094942324756,
+      "recall": 0.8334245076586433,
+      "f1": 0.7464478196962273,
+      "roc_auc": 0.8879445912469888,
+      "threshold": 0.4042681943899965
+    }
+  },
+  "importance": {
+    "word_tfidf_cos": 0.06058577248938609,
+    "char_tfidf_cos": 0.1336525550583555,
+    "lsa_cos": 0.01570268806354121,
+    "core_tfidf_cos": 0.020165900522142066,
+    "content_jaccard": 0.018215151169284367,
+    "core_jaccard": 0.018867753119045278,
+    "idf_weighted_overlap": 0.01626481164013131,
+    "unshared_content_words": 0.011687194509305701,
+    "length_ratio": 0.004892812784722904,
+    "length_diff": 0.00607302125066959,
+    "same_intent": 0.0034234690295167716,
+    "same_first_word": 9.475606633979616e-05,
+    "same_template": 0.002258258991796954,
+    "number_mismatch": 0.010661285295964107,
+    "proper_noun_jaccard": 0.00881898331402653,
+    "proper_noun_mismatch": 0.0003192592639986354,
+    "negation_mismatch": 0.005116139134915561,
+    "fuzzy_ratio": 0.021698227516673274,
+    "lsa_interaction": 0.10462089409922255
+  },
+  "errors": {
+    "false_positives": [
+      {
+        "q1": "How can I become a product designer?",
+        "q2": "How do I become a product designer?",
+        "probability": 0.973
+      },
+      {
+        "q1": "What are some of the best ways to prevent deforestation?",
+        "q2": "What are the best ways to prevent deforestation?",
+        "probability": 0.966
+      },
+      {
+        "q1": "How can I set my profile picture on Quora?",
+        "q2": "How do I add or change my Quora profile picture?",
+        "probability": 0.935
+      },
+      {
+        "q1": "\"Why do Quora staff members mark question for \"\"needing improvement\"\" when the question was asked using proper English?\"",
+        "q2": "Why is Quora trying to mark every other questions as needing improvement even if the details are given properly?",
+        "probability": 0.929
+      },
+      {
+        "q1": "Why is India not attacking on Pakistan?",
+        "q2": "Why don't India attack on Pakistan and take POK?",
+        "probability": 0.924
+      },
+      {
+        "q1": "What is the English translation of \u0644\u062c\u0646\u0629 \u0627\u0645\u062a\u062d\u0627\u0646?",
+        "q2": "What's the English translation of \u6f8e\u6e43\u6fc0\u6602\u7684\u9ad8\u97f3\u5531\u6cd5?",
+        "probability": 0.922
+      }
+    ],
+    "false_negatives": [
+      {
+        "q1": "What is the best photo editing application and software available online or offline?",
+        "q2": "Which are best apps for photo edit?",
+        "probability": 0.012
+      },
+      {
+        "q1": "How does the reproductive system of seahorses work?",
+        "q2": "How do seahorses have babies?",
+        "probability": 0.013
+      },
+      {
+        "q1": "Do you how do you get meth out of your system?",
+        "q2": "How can I get clean from smoking crystal meth In 72 hours?",
+        "probability": 0.015
+      },
+      {
+        "q1": "What is the mystery behind Lal Bahadur Shashtri's death?",
+        "q2": "Was Lal Bahadur Shastri poisoned in Tashkent,Uzbekistan,U.S.S.R?",
+        "probability": 0.018
+      },
+      {
+        "q1": "How do a calico cat and a tortoiseshell cat differ?",
+        "q2": "What are the difference between tortoiseshell and calico cats? What are some examples?",
+        "probability": 0.019
+      },
+      {
+        "q1": "What is the quickest way to get meth out your system?",
+        "q2": "So how can I get meth to be flush out of body in 2 hours before a urine drug test?",
+        "probability": 0.025
+      }
+    ]
+  },
+  "templates": [
+    [
+      "what is",
+      27426
+    ],
+    [
+      "what are",
+      20564
+    ],
+    [
+      "what is the",
+      16629
+    ],
+    [
+      "how do",
+      16071
+    ],
+    [
+      "how do i",
+      10686
+    ],
+    [
+      "what are the",
+      10414
+    ],
+    [
+      "how can",
+      10034
+    ],
+    [
+      "how can i",
+      7241
+    ],
+    [
+      "what are some",
+      7166
+    ],
+    [
+      "what is the best",
+      4448
+    ],
+    [
+      "why do",
+      4327
+    ],
+    [
+      "is it",
+      3539
+    ],
+    [
+      "how do you",
+      3481
+    ],
+    [
+      "why is",
+      3335
+    ],
+    [
+      "which is",
+      3322
+    ]
+  ],
+  "template_examples": [
+    {
+      "question": "What is the best way to learn Python for data science?",
+      "template": "what is the best way to",
+      "core": "learn python data science"
+    },
+    {
+      "question": "How can I prepare for the GRE in two months?",
+      "template": "how can i",
+      "core": "prepare gre two month"
+    },
+    {
+      "question": "What are some tips to get an internship at Google?",
+      "template": "what are some tips",
+      "core": "internship google"
+    }
+  ],
+  "train_seconds": 626
+}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ q.title }}{% endblock %}
+{% block content %}
+<div class="cols">
+  <div>
+    {% if from_dup %}
+    <div class="notice">You were about to ask something similar. Here is the existing thread. Add an answer
+      or upvote the question so it gets attention, instead of starting a new one.</div>
+    {% endif %}
+
+    <article class="sheet pad">
+      <div class="thread-head">
+        <div class="voter">
+          <button type="button" data-vote="q" data-id="{{ q.id }}" data-d="1" aria-label="Upvote question">▲</button>
+          <b id="votes-q-{{ q.id }}">{{ q.votes }}</b>
+          <button type="button" data-vote="q" data-id="{{ q.id }}" data-d="0" aria-label="Downvote question">▼</button>
+        </div>
+        <div>
+          <h1 style="font-size:1.7rem">{{ q.title }}</h1>
+          <div class="qmeta" style="margin-bottom:14px">
+            <span class="tag">{{ q.category }}</span>
+            <span>asked by {{ q.author }}, {{ q.created|ago }}</span>
+            <span>{{ q.views }} views</span>
+            {% if q.source == 'qqp' %}<span>from the QQP dataset</span>{% endif %}
+          </div>
+          {% if q.body %}<p style="white-space:pre-wrap;margin:0">{{ q.body }}</p>{% endif %}
+        </div>
+      </div>
+
+      <h2 id="answers" style="margin-top:26px">{{ answers|length }} answer{{ '' if answers|length == 1 else 's' }}</h2>
+      {% for a in answers %}
+      <div class="answer">
+        <div class="voter">
+          <button type="button" data-vote="a" data-id="{{ a.id }}" data-d="1" aria-label="Upvote answer">▲</button>
+          <b id="votes-a-{{ a.id }}">{{ a.votes }}</b>
+          <button type="button" data-vote="a" data-id="{{ a.id }}" data-d="0" aria-label="Downvote answer">▼</button>
+        </div>
+        <div>
+          <p>{{ a.body }}</p>
+          <div class="qmeta">answered by {{ a.author }}, {{ a.created|ago }}</div>
+        </div>
+      </div>
+      {% else %}
+      <p class="empty-answers">No answers yet. If you know something that helps, write it below.</p>
+      {% endfor %}
+
+      <form method="post" style="margin-top:18px">
+        <div class="field">
+          <label for="body">Your answer</label>
+          <textarea id="body" name="body" required placeholder="Share what worked for you, link a resource, or explain the concept."></textarea>
+        </div>
+        <div class="row2">
+          <div class="field"><input type="text" name="author" value="{{ user }}" placeholder="Your name" aria-label="Your name"></div>
+          <div class="field"><button class="btn" type="submit">Post answer</button></div>
+        </div>
+      </form>
+    </article>
+  </div>
+
+  <aside class="rail">
+    <div class="sheet pad">
+      <h3>Asked in other words</h3>
+      <p class="small muted" style="margin:0 0 6px">Questions on the same topic, ranked by how likely they mean the same thing.</p>
+      {% for r in related %}
+      <div class="related-item">
+        <span class="pc">{{ (r.probability * 100)|round|int }}%</span>
+        <a href="{{ url_for('question', qid=r.id) }}">{{ marks(r.title, r.explain.shared, []) }}</a>
+        {% if r.level == 'duplicate' %}<div><span class="lvl duplicate">Likely duplicate</span></div>{% endif %}
+      </div>
+      {% else %}
+      <p class="small muted">Nothing similar yet.</p>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", async () => {
+  const r = await fetch(`/api/vote/${b.dataset.vote}/${b.dataset.id}/${b.dataset.d}`, { method: "POST" });
+  const j = await r.json();
+  document.getElementById(`votes-${b.dataset.vote}-${b.dataset.id}`).textContent = j.votes;
+}));
+</script>
+{% endblock %}

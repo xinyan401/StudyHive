@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<div class="sheet pad" style="max-width:860px">
+  <h1>Search by meaning</h1>
+  <form action="{{ url_for('search') }}" style="margin:10px 0 18px" role="search">
+    <input type="text" name="q" value="{{ q }}" placeholder="Describe your problem in your own words" aria-label="Search">
+  </form>
+  {% if q and results %}
+    <p class="muted small">{{ results|length }} questions ranked by how likely they mean the same as "{{ q }}".
+      Highlighted words are shared with your search.</p>
+    {% for r in results %}
+    <div class="related-item" style="padding:12px 0">
+      <span class="pc">{{ (r.probability * 100)|round|int }}%</span>
+      <a href="{{ url_for('question', qid=r.id) }}">{{ marks(r.title, r.explain.shared, []) }}</a>
+      {% if r.level != 'related' %}<span class="lvl {{ r.level }}">{{ 'Likely duplicate' if r.level == 'duplicate' else 'Similar' }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  {% elif q %}
+    <p class="muted">Type at least three words so StudyHive can compare meaning, or <a href="{{ url_for('ask') }}">ask it as a new question</a>.</p>
+  {% else %}
+    <p class="muted">Search works on meaning, so "tips for the GRE" also finds "how do I prepare for the GRE?".</p>
+  {% endif %}
+</div>
+{% endblock %}
